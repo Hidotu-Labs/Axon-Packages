@@ -20,4 +20,4 @@ zstd|1.5.7|1915671|https://raw.githubusercontent.com/Hidotu-Labs/Axon-Packages/m
 sqlite|3.53.4|3600795|https://raw.githubusercontent.com/Hidotu-Labs/Axon-Packages/main/pkgs/sqlite-3.53.4-x86_64.tar.gz|Self-contained, serverless, zero-configuration SQL database engine and CLI
 coreutils|9.12|7839545|https://raw.githubusercontent.com/Hidotu-Labs/Axon-Packages/main/pkgs/coreutils-9.12-x86_64.tar.gz|Core GNU utilities with dynamic Linux & Ascension support
 bash|5.3.15|3410055|https://raw.githubusercontent.com/Hidotu-Labs/Axon-Packages/main/pkgs/bash-5.3.15-x86_64.tar.gz|The GNU Bourne Again shell with dynamic Linux & Ascension support
-ascension-kernel|3.0.1.20261126.4PHWP|5450890|https://raw.githubusercontent.com/Hidotu-Labs/Axon-Packages/main/pkgs/ascension-kernel-3.0.1.20261126.4PHWP-x86_64.tar.gz|AvoryOS Ascension kernel image||6e0c2c8d610283c47668115727ce6d9a681a3c00d561d3f4e631e96414590593
+ascension-kernel|3.0.1.20261128.BB8EC|5487140|https://raw.githubusercontent.com/Hidotu-Labs/Axon-Packages/main/pkgs/ascension-kernel-3.0.1.20261128.BB8EC-x86_64.tar.gz|AvoryOS Ascension kernel image||0bf5525908f4500e43029668a31fa751fb081db75ec4b5259f2c0c4bb439f58f
