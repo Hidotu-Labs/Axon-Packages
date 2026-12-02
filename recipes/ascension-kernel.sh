@@ -165,6 +165,78 @@ _avory_resolve_esp_dev() {
     return 1
 }
 
+# Path (relative to the ESP) of the kernel the first AvoryOS Limine entry
+# boots: /boot/kernel normally, /boot/avoryos/kernel when the installer
+# appended AvoryOS to an existing (dual-boot) Limine install.
+_avory_limine_kernel_path() {
+    awk '
+        /^\/[^\/]/ { in_avory = ($0 ~ /^\/AvoryOS/ && $0 != "/AvoryOS (Previous Kernel)"); next }
+        in_avory && /^[[:space:]]*path:/ {
+            p = $0
+            sub(/^[[:space:]]*path:[[:space:]]*/, "", p)
+            sub(/[[:space:]]+$/, "", p)
+            sub(/^boot\([0-9]*\):/, "", p)
+            if (p ~ /\/kernel$/) { print p; exit }
+        }
+    ' "$1"
+}
+
+# Rewrite a limine.conf so "AvoryOS (Previous Kernel)" is the entry directly
+# after the first AvoryOS entry (the default boot). The entry is cloned from
+# that one with kernel -> kernel.prev, so it keeps its root= and other
+# options. Any old copy (previously appended at the end) is removed first.
+# $1 = input, $2 = output, $3 = 1 to add the entry, 0 to only drop it.
+_avory_limine_rewrite() {
+    awk -v want_prev="$3" '
+        { line[NR] = $0 }
+        END {
+            n = 0; nb = 0
+            for (i = 1; i <= NR; i++) {
+                if (line[i] ~ /^\/[^\/]/) { nb++; start[nb] = i }
+            }
+            hdr_end = nb ? start[1] - 1 : NR
+            for (i = 1; i <= hdr_end; i++) out[++n] = line[i]
+            first = 0
+            for (b = 1; b <= nb; b++) {
+                s = start[b]; e = (b < nb) ? start[b + 1] - 1 : NR
+                if (line[s] == "/AvoryOS (Previous Kernel)") continue
+                for (i = s; i <= e; i++) out[++n] = line[i]
+                if (first || !want_prev || line[s] !~ /^\/AvoryOS/) continue
+                has_kernel = 0
+                for (i = s + 1; i <= e; i++)
+                    if (line[i] ~ /^[[:space:]]*path:.*\/kernel[[:space:]]*$/) has_kernel = 1
+                if (!has_kernel) continue
+                first = 1
+                last = e
+                while (last > s && line[last] ~ /^[[:space:]]*$/) last--
+                if (out[n] !~ /^[[:space:]]*$/) out[++n] = ""
+                out[++n] = "/AvoryOS (Previous Kernel)"
+                for (i = s + 1; i <= last; i++) {
+                    l = line[i]
+                    if (l ~ /^[[:space:]]*path:/) sub(/\/kernel[[:space:]]*$/, "/kernel.prev", l)
+                    out[++n] = l
+                }
+                out[++n] = ""
+            }
+            while (n > 0 && out[n] ~ /^[[:space:]]*$/) n--
+            for (i = 1; i <= n; i++) print out[i]
+            if (want_prev && !first) exit 3
+        }
+    ' "$1" > "$2"
+}
+
+# Rewrite one limine.conf in place (atomically via a temp file).
+_avory_limine_fix_file() {
+    local conf="$1" want="$2" rc=0
+    _avory_limine_rewrite "$conf" "${conf}.tmp" "$want" || rc=$?
+    if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
+        rm -f "${conf}.tmp"
+        return 1
+    fi
+    [ "$rc" -eq 3 ] && echo "warning: no AvoryOS entry in $conf; Previous Kernel entry not added" >&2
+    mv -f "${conf}.tmp" "$conf"
+}
+
 _deploy_kernel() {
     local stage="${AVORY_KERNEL_STAGE:-/usr/lib/avoryos/kernel}"
     local boot_dir="${AVORY_BOOT_DIR:-/boot}"
@@ -211,22 +283,27 @@ _deploy_kernel() {
     sync
 
     local limine_conf="${boot_dir}/limine/limine.conf"
-    if [ -f "$boot_prev" ] && [ -f "$limine_conf" ] && \
-       ! grep -qF "/AvoryOS (Previous Kernel)" "$limine_conf"; then
-        cp -f "$limine_conf" "${limine_conf}.tmp" || return 1
-        if [ -s "${limine_conf}.tmp" ] && [ "$(tail -c1 "${limine_conf}.tmp" | wc -l)" -eq 0 ]; then
-            printf '\n' >> "${limine_conf}.tmp"
-        fi
-        cat >> "${limine_conf}.tmp" <<'LIMINE_EOF'
-
-/AvoryOS (Previous Kernel)
-    protocol: limine
-    path: boot():/boot/kernel.prev
-    cmdline: init=/sbin/init splash quiet
-    resolution: 1280x800
-LIMINE_EOF
-        mv -f "${limine_conf}.tmp" "$limine_conf" || return 1
+    local want_prev=0
+    [ -f "$boot_prev" ] && want_prev=1
+    if [ -f "$limine_conf" ]; then
+        _avory_limine_fix_file "$limine_conf" "$want_prev" || return 1
     fi
+
+    # Where the AvoryOS entries load the kernel from on the ESP. Writing
+    # ::/boot/kernel unconditionally left dual-boot installs (which boot
+    # /boot/avoryos/kernel) on the old kernel after every update.
+    local esp_kernel=""
+    [ -f "$limine_conf" ] && esp_kernel="$(_avory_limine_kernel_path "$limine_conf")"
+    esp_kernel="${esp_kernel:-/boot/kernel}"
+    local esp_prev="${esp_kernel}.prev"
+    local esp_kernel_dir="${esp_kernel%/*}"
+
+    # limine.conf copies on the ESP. Each one that holds AvoryOS entries is
+    # edited in place instead of being overwritten with ours, so another
+    # OS's Limine config (dual boot) keeps its own entries.
+    local esp_confs=(/limine.conf /limine/limine.conf /boot/limine.conf
+                     /boot/limine/limine.conf /EFI/limine/limine.conf
+                     /EFI/BOOT/limine.conf /EFI/avoryos/limine.conf)
 
     local esp_mounted=0
     if grep -q " ${esp_mount} " /proc/mounts 2>/dev/null; then
@@ -237,26 +314,21 @@ LIMINE_EOF
 
     if [ "$esp_mounted" -eq 1 ]; then
         echo ":: Updating mounted ESP at ${esp_mount}..."
-        mkdir -p "${esp_mount}/EFI/BOOT" "${esp_mount}/EFI/avoryos" "${esp_mount}/boot/limine" || return 1
+        mkdir -p "${esp_mount}${esp_kernel_dir}" || return 1
         if [ -f "$boot_prev" ]; then
-            cp -f "$boot_prev" "${esp_mount}/boot/kernel.prev.tmp" || return 1
+            cp -f "$boot_prev" "${esp_mount}${esp_prev}.tmp" || return 1
             sync
-            mv -f "${esp_mount}/boot/kernel.prev.tmp" "${esp_mount}/boot/kernel.prev" || return 1
+            mv -f "${esp_mount}${esp_prev}.tmp" "${esp_mount}${esp_prev}" || return 1
         fi
-        cp -f "$boot_kernel" "${esp_mount}/boot/kernel.tmp" || return 1
+        cp -f "$boot_kernel" "${esp_mount}${esp_kernel}.tmp" || return 1
         sync
-        mv -f "${esp_mount}/boot/kernel.tmp" "${esp_mount}/boot/kernel" || return 1
-        if [ -f "$limine_conf" ]; then
-            local dst
-            for dst in \
-                "${esp_mount}/EFI/BOOT/limine.conf" \
-                "${esp_mount}/EFI/avoryos/limine.conf" \
-                "${esp_mount}/boot/limine/limine.conf" \
-                "${esp_mount}/limine.conf"; do
-                cp -f "$limine_conf" "${dst}.tmp" || return 1
-                mv -f "${dst}.tmp" "$dst" || return 1
-            done
-        fi
+        mv -f "${esp_mount}${esp_kernel}.tmp" "${esp_mount}${esp_kernel}" || return 1
+        local c
+        for c in "${esp_confs[@]}"; do
+            [ -f "${esp_mount}${c}" ] || continue
+            grep -q '^/AvoryOS' "${esp_mount}${c}" || continue
+            _avory_limine_fix_file "${esp_mount}${c}" "$want_prev" || return 1
+        done
         sync
     else
         local esp_dev="" rc=0
@@ -270,20 +342,25 @@ LIMINE_EOF
                 return 1
             fi
             echo ":: Updating EFI System Partition ($esp_dev) via mtools..."
-            local d
-            for d in "::/EFI" "::/EFI/BOOT" "::/EFI/avoryos" "::/boot" "::/boot/limine"; do
-                MTOOLS_SKIP_CHECK=1 mmd -D s -i "$esp_dev" "$d" >/dev/null 2>&1 || true
+            local d="" rest="${esp_kernel_dir#/}"
+            while [ -n "$rest" ]; do
+                d="${d}/${rest%%/*}"
+                case "$rest" in */*) rest="${rest#*/}" ;; *) rest="" ;; esac
+                MTOOLS_SKIP_CHECK=1 mmd -D s -i "$esp_dev" "::${d}" >/dev/null 2>&1 || true
             done
             if [ -f "$boot_prev" ]; then
-                MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "$boot_prev" ::/boot/kernel.prev || return 1
+                MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "$boot_prev" "::${esp_prev}" || return 1
             fi
-            MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "$boot_kernel" ::/boot/kernel || return 1
-            if [ -f "$limine_conf" ]; then
-                local dst
-                for dst in "::/EFI/BOOT/limine.conf" "::/EFI/avoryos/limine.conf" "::/boot/limine/limine.conf" "::/limine.conf"; do
-                    MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "$limine_conf" "$dst" || return 1
-                done
-            fi
+            MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "$boot_kernel" "::${esp_kernel}" || return 1
+            local c tmp_conf
+            tmp_conf="$(mktemp "${TMPDIR:-/tmp}/avory-limine.XXXXXX")" || return 1
+            for c in "${esp_confs[@]}"; do
+                MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "::${c}" "$tmp_conf" >/dev/null 2>&1 || continue
+                grep -q '^/AvoryOS' "$tmp_conf" || continue
+                _avory_limine_fix_file "$tmp_conf" "$want_prev" || { rm -f "$tmp_conf"; return 1; }
+                MTOOLS_SKIP_CHECK=1 mcopy -o -i "$esp_dev" "$tmp_conf" "::${c}" || { rm -f "$tmp_conf"; return 1; }
+            done
+            rm -f "$tmp_conf"
             sync
         else
             echo ":: No EFI System Partition detected; staged ${boot_kernel} without ESP sync."
