@@ -8,9 +8,9 @@ if [[ "${_AXON_BUILD_ENV_INITIALIZED:-0}" != 1 ]]; then
 	_AXON_BASE_RUSTFLAGS=${RUSTFLAGS:-}
 	_AXON_BUILD_ENV_INITIALIZED=1
 fi
-export CFLAGS="${_AXON_BASE_CFLAGS:+$_AXON_BASE_CFLAGS }-march=x86-64-v3 -mtune=generic"
-export CXXFLAGS="${_AXON_BASE_CXXFLAGS:+$_AXON_BASE_CXXFLAGS }-march=x86-64-v3 -mtune=generic"
-export RUSTFLAGS="${_AXON_BASE_RUSTFLAGS:+$_AXON_BASE_RUSTFLAGS }-C target-cpu=x86-64-v3"
+export CFLAGS="${_AXON_BASE_CFLAGS:+$_AXON_BASE_CFLAGS }-march=x86-64-v2 -mtune=generic"
+export CXXFLAGS="${_AXON_BASE_CXXFLAGS:+$_AXON_BASE_CXXFLAGS }-march=x86-64-v2 -mtune=generic"
+export RUSTFLAGS="${_AXON_BASE_RUSTFLAGS:+$_AXON_BASE_RUSTFLAGS }-C target-cpu=x86-64-v2"
 export GOOS=linux
 export GOARCH=amd64
-export GOAMD64=v3
+export GOAMD64=v2
