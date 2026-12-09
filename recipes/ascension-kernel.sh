@@ -92,7 +92,7 @@ BUILD_TAG="${BUILD_TAG:-dev}"
 
 if [ -z "$PKG_VERSION" ]; then
     SAFE_BASE_VER="${BUILD_VERSION//-/.}"
-    DATE_STAMP="$(date -u +%Y%m%d)"
+    DATE_STAMP="$(date -u +%Y%m%d%H%M)"
     PKG_VERSION="${SAFE_BASE_VER}.${DATE_STAMP}.${BUILD_TAG}"
 fi
 
