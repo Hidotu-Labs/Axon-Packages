@@ -4,12 +4,12 @@ set -euo pipefail
 recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d)
-source_archive="$work_dir/rsync-3.5.0.tar.gz"
-source_url="https://download.samba.org/pub/rsync/src/rsync-3.5.0.tar.gz"
-source_sha256="c7ffd1ef653e99540f661e47cb00b7f9cad1ee6b972399b16f93d672656e0d33"
-source_dir="$work_dir/rsync-3.5.0"
+source_archive="$work_dir/rsync-3.5.2.tar.gz"
+source_url="https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz"
+source_sha256="a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8"
+source_dir="$work_dir/rsync-3.5.2"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/rsync-3.5.0-x86_64.tar.gz"
+output="$repo_root/pkgs/rsync-3.5.2-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 

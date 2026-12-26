@@ -4,12 +4,12 @@ set -euo pipefail
 recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/axon-sqlite.XXXXXX")
-source_archive="$work_dir/sqlite-src-3530400.zip"
-source_url="https://www.sqlite.org/2026/sqlite-src-3530400.zip"
-source_sha256="d18fa15aec74d8c17e1463f861095adc01b5ad190256acb4f91d22f0368d232b"
-source_dir="$work_dir/sqlite-src-3530400"
+source_archive="$work_dir/sqlite-src-3550000.zip"
+source_url="https://www.sqlite.org/2026/sqlite-src-3550000.zip"
+source_sha256="253298b330bb5c78035db3334610b7aad3f03f92f6079a667ab22d58e3c91a8f"
+source_dir="$work_dir/sqlite-src-3550000"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/sqlite-3.53.4-x86_64.tar.gz"
+output="$repo_root/pkgs/sqlite-3.55.0-x86_64.tar.gz"
 compiler=${CC:-gcc}
 
 trap 'rm -rf "$work_dir"' EXIT
