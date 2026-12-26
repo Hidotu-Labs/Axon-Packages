@@ -49,7 +49,7 @@ jobs:
             fzf|tcc|lua|tree|cjson|zstd) ;;
             *)
               sudo apt-get update -qq
-              sudo apt-get install -y --no-install-recommends autoconf automake libtool \
+              sudo apt-get install -y --no-install-recommends autoconf automake libtool patchelf libunwind-dev \
                 gettext bison flex texinfo groff-base libncurses-dev libreadline-dev \
                 libonig-dev libxxhash-dev liblz4-dev libzstd-dev libacl1-dev libattr1-dev \
                 libssl-dev libidn2-dev libpopt-dev libtirpc-dev tcl-dev libsqlite3-dev libgmp-dev \

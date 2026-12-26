@@ -9,7 +9,7 @@ source_url="https://github.com/htop-dev/htop/archive/refs/tags/3.5.3.tar.gz"
 source_sha256="edf25ee020a5263ffbef9eef5a8c14392bf74e78b3d5c8bc64d9343dd9a82605"
 source_dir="$work_dir/htop-3.5.3"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/htop-3.5.3-x86_64.tar.gz"
+output="$repo_root/pkgs/htop-3.5.3.axon1-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -28,6 +28,10 @@ install -Dm644 "$source_dir/htop.svg" \
     "$stage_dir/usr/share/icons/hicolor/scalable/apps/htop.svg"
 install -Dm644 "$source_dir/htop.desktop" \
     "$stage_dir/usr/share/applications/htop.desktop"
+
+source "$recipe_dir/private-libs.sh"
+bundle_libraries htop "$stage_dir/usr/bin/htop" libncursesw.so.6:libncursesw6 libtinfo.so.6:libtinfo6
+LD_LIBRARY_PATH="$stage_dir/usr/lib" "$stage_dir/usr/bin/htop" --version
 
 mkdir -p "$repo_root/pkgs"
 (

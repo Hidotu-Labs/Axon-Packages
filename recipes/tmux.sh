@@ -12,7 +12,7 @@ tmux_url="https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz"
 tmux_sha256="fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9"
 dep_prefix="$work_dir/deps"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/tmux-3.8a-x86_64.tar.gz"
+output="$repo_root/pkgs/tmux-3.8a.axon1-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -41,6 +41,10 @@ make -j2
 make install DESTDIR="$stage_dir"
 install -Dm644 "$work_dir/tmux-3.8a/COPYING" \
     "$stage_dir/usr/share/licenses/tmux/LICENSE"
+
+source "$recipe_dir/private-libs.sh"
+bundle_libraries tmux "$stage_dir/usr/bin/tmux" libtinfo.so.6:libtinfo6
+LD_LIBRARY_PATH="$stage_dir/usr/lib" "$stage_dir/usr/bin/tmux" -V
 
 mkdir -p "$repo_root/pkgs"
 (

@@ -9,7 +9,7 @@ source_url="https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-1.8.2.tar
 source_sha256="71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af"
 source_dir="$work_dir/jq-1.8.2"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/jq-1.8.2-x86_64.tar.gz"
+output="$repo_root/pkgs/jq-1.8.2.axon1-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -32,6 +32,10 @@ install -Dm644 NEWS.md "$stage_dir/usr/share/doc/jq/NEWS.md"
 install -Dm644 COPYING "$stage_dir/usr/share/licenses/jq/COPYING"
 install -Dm644 COPYING "$stage_dir/usr/share/doc/jq/COPYING"
 install -Dm644 AUTHORS "$stage_dir/usr/share/doc/jq/AUTHORS"
+
+source "$recipe_dir/private-libs.sh"
+bundle_libraries jq "$(readlink -f "$stage_dir/usr/lib/libjq.so.1")" libonig.so.5:libonig5
+LD_LIBRARY_PATH="$stage_dir/usr/lib" "$stage_dir/usr/bin/jq" -n -e '"axon" | test("^ax")'
 
 mkdir -p "$repo_root/pkgs"
 (

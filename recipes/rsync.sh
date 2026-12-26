@@ -9,7 +9,7 @@ source_url="https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz"
 source_sha256="a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8"
 source_dir="$work_dir/rsync-3.5.2"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/rsync-3.5.2-x86_64.tar.gz"
+output="$repo_root/pkgs/rsync-3.5.2.axon1-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -31,6 +31,10 @@ sed 's/Conflicts=rsync.service/Conflicts=rsyncd.service/' \
     > "$work_dir/rsyncd.socket"
 install -Dm644 "$work_dir/rsyncd.socket" \
     "$stage_dir/usr/lib/systemd/system/rsyncd.socket"
+
+source "$recipe_dir/private-libs.sh"
+bundle_libraries rsync "$stage_dir/usr/bin/rsync" libxxhash.so.0:libxxhash0
+LD_LIBRARY_PATH="$stage_dir/usr/lib" "$stage_dir/usr/bin/rsync" --version
 
 mkdir -p "$repo_root/pkgs"
 (

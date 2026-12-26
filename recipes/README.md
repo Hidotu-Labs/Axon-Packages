@@ -16,3 +16,11 @@ Bash, lsof, TCC and coreutils check runtime platform reporting with an
 injected uname implementation for both Linux and Ascension. These checks
 exercise the display paths on Linux. Full kernel compatibility still requires
 testing on a real Ascension system.
+
+The htop, tmux, jq and rsync recipes use `private-libs.sh` on Ubuntu 24.04
+with `patchelf`. Matching libraries and their copyright notices travel with
+each archive. The loader searches `/usr/lib/axon/<package>` relative to the
+installed executable or library, keeping the system library namespace intact.
+Each recipe checks which files the loader resolves and runs a smoke test.
+A local `.axon1` version suffix lets installed clients receive a packaging
+fix without changing the upstream source version.

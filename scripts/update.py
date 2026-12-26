@@ -116,6 +116,8 @@ def discover(name, old):
     item = dict(name=name, old=old)
     # New recipes may already pin a release newer than the published archive.
     if filename(name, old) not in text:
+        if filename(name, old + ".axon1") in text:
+            return dict(item, version=old + ".axon1", pinned=True)
         pinned = field(text, "version")
         if key(pinned) > key(old) or pinned == old + ".axon1":
             return dict(item, version=pinned, pinned=True)
