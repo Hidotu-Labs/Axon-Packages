@@ -8,7 +8,8 @@ source "$(dirname "$0")/archive-build.sh"
 
 patch -p1 < "$recipe_dir/lsof-ascension.patch"
 autoreconf -fi
-./configure --prefix=/usr --libdir=/usr/lib --disable-static --enable-security --enable-no-sock-security
+export SOURCE_DATE_EPOCH=1
+./configure --prefix=/usr --libdir=/usr/lib --disable-static --without-selinux --enable-security --enable-no-sock-security
 make -j2
 make install DESTDIR="$stage"
 gzip -n "$usr/share/man/man8/lsof.8"

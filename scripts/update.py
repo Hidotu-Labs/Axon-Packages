@@ -102,6 +102,7 @@ def replace_version(text, item):
     if name == "sqlite":
         text = re.sub(r"\d{4}/sqlite-src-", item["year"] + "/sqlite-src-", text)
         text = re.sub(r"sqlite-src-\d+", "sqlite-src-" + item["code"], text)
+        return text.replace(filename(name, old), filename(name, new))
     if name == "kria":
         text = text.replace(field(text, "source_url").split("/")[-1][:40], item["commit"])
     if name == "lsof":

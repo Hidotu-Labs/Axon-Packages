@@ -32,6 +32,13 @@ install -Dm644 "$source_dir/LICENSE.md" \
     "$stage_dir/usr/share/licenses/sqlite/license.txt"
 gzip -n -9 "$stage_dir/usr/share/man/man1/sqlite3.1"
 
+# SQLite dropped this helper after 3.53.4. Keep the existing Axon CLI.
+if [[ ! -f ext/misc/dbdump.c ]]; then
+    curl -fsSL --retry 3 -o ext/misc/dbdump.c \
+        https://raw.githubusercontent.com/sqlite/sqlite/version-3.53.4/ext/misc/dbdump.c
+    echo "5bcf57b8050d77c99a27dd082b5530fc41bfbd7e854c770e6dacce57f3ceb822  ext/misc/dbdump.c" | sha256sum -c -
+fi
+
 helper_cflags="$CFLAGS -I$source_dir -I$source_dir/src -I$source_dir/ext/misc -I$source_dir/ext/expert"
 helper_libs="-L$stage_dir/usr/lib -lsqlite3"
 $compiler $helper_cflags -DDBDUMP_STANDALONE "$source_dir/ext/misc/dbdump.c" $helper_libs -o "$stage_dir/usr/bin/dbdump"

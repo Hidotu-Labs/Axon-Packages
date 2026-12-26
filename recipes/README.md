@@ -6,6 +6,13 @@ Source `build-env.sh` before configuring or compiling. It sets Linux x86-64 as t
 
 Ascension is treated as Linux-ABI-compatible, so recipes use the Linux target and do not need a separate architecture build. Packages that need Ascension-specific runtime behavior must preserve or add that behavior in their source patches; the target flags alone do not provide kernel or syscall compatibility.
 
-cPinned source recipes currently cover Bash, coreutils, cJSON, file, htop, jq, Lua, Nano, rsync, strace, tmux, tree, which, and zstd. Each recipe replaces the standard `x86_64` archive only after a successful build and package-specific checks.
+All user-space recipes are tracked by `scripts/update.py`. Run a recipe with
+`bash recipes/<package>.sh`. The shared `archive-build.sh` helper downloads
+and verifies GitHub source archives for fd, fzf, Kria, lsof, onefetch and
+ripgrep. The updater reads literal version, source and output fields from the
+scripts. Keep those fields in sync when changing a recipe.
 
-Other package archives have not yet been rebuilt. Rust and Go packages need those toolchains; packages with custom outputs or patches need recipes that preserve those interfaces before their existing archives can be replaced.
+Bash, lsof, TCC and coreutils check runtime platform reporting with an
+injected uname implementation for both Linux and Ascension. These checks
+exercise the display paths on Linux. Full kernel compatibility still requires
+testing on a real Ascension system.

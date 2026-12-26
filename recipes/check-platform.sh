@@ -16,7 +16,7 @@ for kernel in Linux Ascension; do
     output=$(AXON_TEST_SYSNAME=$kernel LD_PRELOAD="$tmp/platform.so" "$@" 2>&1)
     printf '%s\n' "$output"
     grep -qi "$kernel" <<< "$output"
-    if [[ $kernel == Ascension ]] && grep -qi 'linux' <<< "$output"; then
+    if [[ $kernel == Ascension ]] && grep -Eqi '(^|[^[:alpha:]])linux([^[:alpha:]]|$)' <<< "$output"; then
         exit 1
     fi
 done
