@@ -15,7 +15,7 @@ class Updates(unittest.TestCase):
     def test_release_order(self):
         self.assertGreater(update.key("9.10"), update.key("9.9"))
         self.assertGreater(update.key("3.8a"), update.key("3.8"))
-        self.assertGreater(update.key("4.99.8"), update.key("4.99.7.axon1"))
+        self.assertGreater(update.key("4.99.8"), update.key("4.99.7.axon2"))
         for version in ("latest", "1.2-rc1", "1.2;id", "../2.3"):
             with self.assertRaises(ValueError):
                 update.key(version)
@@ -28,8 +28,8 @@ class Updates(unittest.TestCase):
         self.assertEqual(update.field(result, "libevent_url"), update.field(text, "libevent_url"))
 
     def test_package_revision_is_local(self):
-        text = 'version="4.99.7.axon1"\nsource_url="https://example.org/4.99.7.tar.gz"'
-        result = update.replace_version(text, dict(name="lsof", old="4.99.7.axon1", version="4.99.8"))
+        text = 'version="4.99.7.axon2"\nsource_url="https://example.org/4.99.7.tar.gz"'
+        result = update.replace_version(text, dict(name="lsof", old="4.99.7.axon2", version="4.99.8"))
         self.assertEqual(update.field(result, "version"), "4.99.8")
         self.assertEqual(update.field(result, "source_url"), "https://example.org/4.99.8.tar.gz")
 

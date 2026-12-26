@@ -47,8 +47,12 @@ def api(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", "repos/" + endpoint]))
 
 
+def upstream(version):
+    return re.sub(r"\.axon[0-9]+$", "", version)
+
+
 def key(version):
-    match = re.fullmatch(f"({VERSION})([a-z]?)", version.removesuffix(".axon1"))
+    match = re.fullmatch(f"({VERSION})([a-z]?)", upstream(version))
     if not match:
         raise ValueError(version)
     return tuple(map(int, match[1].split("."))), match[2]
@@ -105,9 +109,9 @@ def replace_version(text, item):
         return text.replace(filename(name, old), filename(name, new))
     if name == "kria":
         text = text.replace(field(text, "source_url").split("/")[-1][:40], item["commit"])
-    if old.endswith(".axon1"):
-        text = text.replace(old, old.removesuffix(".axon1"))
-        old = old.removesuffix(".axon1")
+    if old != upstream(old):
+        text = text.replace(old, upstream(old))
+        old = upstream(old)
     return text.replace(old, new)
 
 
@@ -116,10 +120,13 @@ def discover(name, old):
     item = dict(name=name, old=old)
     # New recipes may already pin a release newer than the published archive.
     if filename(name, old) not in text:
-        if filename(name, old + ".axon1") in text:
-            return dict(item, version=old + ".axon1", pinned=True)
-        pinned = field(text, "version")
-        if key(pinned) > key(old) or pinned == old + ".axon1":
+        if 'output="' in text:
+            archive = Path(field(text, "output")).name
+            pinned = archive.removeprefix(name + "-").removesuffix("-x86_64.tar.gz")
+        else:
+            pinned = field(text, "version")
+        revision = int(old.split(".axon")[-1]) if old != upstream(old) else 0
+        if key(pinned) > key(old) or pinned == f"{upstream(old)}.axon{revision+1}":
             return dict(item, version=pinned, pinned=True)
         if old != pinned:
             raise ValueError("unexpected recipe version")
