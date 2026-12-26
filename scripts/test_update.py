@@ -61,7 +61,7 @@ class Updates(unittest.TestCase):
         self.tmp = Path(tmp.name)
 
     def archive(self, member):
-        path = self.tmp / "incoming/axon-fd/fd-2.0-x86_64.tar.gz"
+        path = self.tmp / "incoming/fd-2.0-x86_64.tar.gz"
         path.parent.mkdir(parents=True)
         with tarfile.open(path, "w:gz") as tar:
             info = tarfile.TarInfo(member)
@@ -73,6 +73,12 @@ class Updates(unittest.TestCase):
         with self.assertRaises(ValueError):
             update.validate(self.archive("usr/../.INSTALL"))
 
+    @patch.dict(os.environ, BUILD_RESULT="success")
+    def test_missing_successful_build(self):
+        with self.assertRaises(FileNotFoundError):
+            update.publish([dict(name="fd", old="1.0", version="2.0")])
+
+    @patch.dict(os.environ, BUILD_RESULT="failure")
     def test_partial_publish(self):
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(self.tmp)

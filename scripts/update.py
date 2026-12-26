@@ -218,8 +218,10 @@ def publish(items):
     for item in items:
         name, old, new = item["name"], item["old"], item["version"]
         file = filename(name, new)
-        source = Path("incoming", "axon-" + name, file)
+        source = Path("incoming", file)
         if not source.is_file():
+            if os.environ.get("BUILD_RESULT") == "success":
+                raise FileNotFoundError(source)
             print(f"Skipping {name}, no successful build")
             continue
         validate(source)

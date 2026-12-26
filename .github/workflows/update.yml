@@ -92,9 +92,11 @@ jobs:
         with:
           pattern: axon-*
           path: incoming
+          merge-multiple: true
       - name: Publish successful builds together
         env:
           UPDATES: ${{ needs.discover.outputs.updates }}
+          BUILD_RESULT: ${{ needs.build.result }}
         run: |
           python3 scripts/update.py publish
           git add -- packages.txt pkgs recipes
