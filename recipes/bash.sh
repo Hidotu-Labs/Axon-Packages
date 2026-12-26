@@ -42,12 +42,14 @@ for n in $(seq 1 15); do
 done
 grep -q '^#define PATCHLEVEL 15$' "$source_dir/patchlevel.h"
 source "$recipe_dir/build-env.sh"
+patch -d "$source_dir" -p1 < "$recipe_dir/bash-ascension.patch"
 
 cd "$source_dir"
 ./configure --prefix=/usr --enable-nls CFLAGS="$CFLAGS"
 make -j2
 make install DESTDIR="$stage_dir"
 make -C examples/loadables install-supported DESTDIR="$stage_dir"
+bash "$recipe_dir/check-platform.sh" "$stage_dir/usr/bin/bash" --version
 
 mkdir -p "$repo_root/pkgs"
 (

@@ -1,0 +1,103 @@
+name: Update Axon packages
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+concurrency: axon-package-updates
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      updates: ${{ steps.plan.outputs.updates }}
+      failed: ${{ steps.plan.outputs.failed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update.py plan
+
+  build:
+    needs: discover
+    if: needs.discover.outputs.updates != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.discover.outputs.updates) }}
+    name: Build ${{ matrix.package.name }} ${{ matrix.package.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        env:
+          PACKAGE: ${{ matrix.package.name }}
+        run: |
+          case "$PACKAGE" in
+            onefetch|kria|ripgrep|fd) rustup update stable --no-self-update; rustup default stable ;;
+            fzf|tcc|lua|tree|cjson|zstd) ;;
+            *)
+              sudo apt-get update -qq
+              sudo apt-get install -y --no-install-recommends autoconf automake libtool \
+                gettext bison flex texinfo groff-base libncurses-dev libreadline-dev \
+                libonig-dev libxxhash-dev liblz4-dev libzstd-dev libacl1-dev libattr1-dev \
+                libssl-dev libpopt-dev libtirpc-dev tcl-dev libsqlite3-dev libgmp-dev \
+                libseccomp-dev libcap-dev python3-commonmark
+              ;;
+          esac
+      - name: Build pinned source and check package
+        env:
+          ITEM: ${{ toJSON(matrix.package) }}
+          PACKAGE: ${{ matrix.package.name }}
+          VERSION: ${{ matrix.package.version }}
+        run: |
+          python3 scripts/update.py prepare
+          bash "recipes/$PACKAGE.sh"
+          test -s "pkgs/$PACKAGE-$VERSION-x86_64.tar.gz"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: axon-${{ matrix.package.name }}
+          path: pkgs/${{ matrix.package.name }}-${{ matrix.package.version }}-x86_64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: [discover, build]
+    if: "!cancelled() && needs.discover.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        if: needs.discover.outputs.updates != '[]'
+        with:
+          pattern: axon-*
+          path: incoming
+      - name: Publish successful builds together
+        env:
+          UPDATES: ${{ needs.discover.outputs.updates }}
+        run: |
+          python3 scripts/update.py publish
+          git add -- packages.txt pkgs recipes
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update Axon packages and checksums'
+            git push origin HEAD:main
+          fi
+      - name: Report incomplete discovery
+        if: needs.discover.outputs.failed != ''
+        run: exit 1

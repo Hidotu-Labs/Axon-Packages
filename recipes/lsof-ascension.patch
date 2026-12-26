@@ -1,0 +1,24 @@
+--- a/src/usage.c
++++ b/src/usage.c
+@@ -34,6 +34,8 @@
+ #include "common.h"
+ #include "cli.h"
+ #include "version.h"
++#include <sys/utsname.h>
++#include <string.h>
+ 
+ /*
+  * Local function prototypes
+@@ -879,7 +881,12 @@
+             (void)fprintf(stderr, "    configuration info: %s\n", cp);
+ #endif /* defined(LSOF_CINFO) */
+ 
++        struct utsname kernel;
+         cp = isnullstr(LSOF_HOST);
++        if (uname(&kernel) == 0 && !strcmp(kernel.sysname, "Ascension")) {
++            cp = NULL;
++            (void)fprintf(stderr, "    running on: Ascension\n");
++        }
+         if (!(cp1 = isnullstr(LSOF_LOGNAME)))
+             cp1 = isnullstr(LSOF_USER);
+         if (cp || cp1) {
