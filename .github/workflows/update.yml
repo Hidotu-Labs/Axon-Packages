@@ -69,7 +69,7 @@ jobs:
             exit 1
           fi
           tail -20 "$RUNNER_TEMP/build.log"
-          test -s "pkgs/$PACKAGE-$VERSION-x86_64.tar.gz"
+          python3 scripts/update.py validate "pkgs/$PACKAGE-$VERSION-x86_64.tar.gz"
       - uses: actions/upload-artifact@v6
         with:
           name: axon-${{ matrix.package.name }}

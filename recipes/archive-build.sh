@@ -20,7 +20,7 @@ package() {
 }
 
 rust_binary() {
-    cargo build --locked --release --bin "$1"
+    cargo build --locked --release --bin "$@"
     install -m755 "target/release/$1" "$usr/bin/"
-    "$usr/bin/$1" --version | grep -F "${version}"
+    "$usr/bin/$1" --version | grep -F "${version%.axon1}"
 }

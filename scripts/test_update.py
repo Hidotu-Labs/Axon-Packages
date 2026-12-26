@@ -27,6 +27,21 @@ class Updates(unittest.TestCase):
         self.assertIn("/42.0/tmux-42.0.tar.gz", result)
         self.assertEqual(update.field(result, "libevent_url"), update.field(text, "libevent_url"))
 
+    def test_package_revision_is_local(self):
+        text = 'version="4.99.7.axon1"\nsource_url="https://example.org/4.99.7.tar.gz"'
+        result = update.replace_version(text, dict(name="lsof", old="4.99.7.axon1", version="4.99.8"))
+        self.assertEqual(update.field(result, "version"), "4.99.8")
+        self.assertEqual(update.field(result, "source_url"), "https://example.org/4.99.8.tar.gz")
+
+    def test_sqlite_preserves_helper_pin(self):
+        text = ('2026/sqlite-src-3530400.zip sqlite-3.53.4-x86_64.tar.gz '
+                'version-3.53.4/ext/misc/dbdump.c')
+        result = update.replace_version(text, dict(name="sqlite", old="3.53.4", version="3.55.0",
+                                                   year="2027", code="3550000"))
+        self.assertIn("2027/sqlite-src-3550000.zip", result)
+        self.assertIn("sqlite-3.55.0-x86_64.tar.gz", result)
+        self.assertIn("version-3.53.4/ext/misc/dbdump.c", result)
+
     def test_bash_patch_count(self):
         text = update.recipe("bash").read_text()
         level = int(update.field(text, "output").split("bash-5.3.")[1].split("-")[0])

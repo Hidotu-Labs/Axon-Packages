@@ -105,7 +105,7 @@ def replace_version(text, item):
         return text.replace(filename(name, old), filename(name, new))
     if name == "kria":
         text = text.replace(field(text, "source_url").split("/")[-1][:40], item["commit"])
-    if name == "lsof":
+    if old.endswith(".axon1"):
         text = text.replace(old, old.removesuffix(".axon1"))
         old = old.removesuffix(".axon1")
     return text.replace(old, new)
@@ -244,5 +244,7 @@ if __name__ == "__main__":
         plan()
     elif sys.argv[1] == "prepare":
         render(json.loads(os.environ["ITEM"]))
+    elif sys.argv[1] == "validate":
+        validate(Path(sys.argv[2]))
     elif sys.argv[1] == "publish":
         publish(json.loads(os.environ["UPDATES"]))
