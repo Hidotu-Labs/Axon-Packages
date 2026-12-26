@@ -4,12 +4,12 @@ set -euo pipefail
 recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d)
-source_archive="$work_dir/strace-7.2.tar.xz"
-source_url="https://strace.io/files/7.2/strace-7.2.tar.xz"
-source_sha256="4bde6246926890dcee824f6e6ac42a06752f47d77e5097d86e3c0d6d4b709fe5"
-source_dir="$work_dir/strace-7.2"
+source_archive="$work_dir/strace-7.4.tar.xz"
+source_url="https://strace.io/files/7.4/strace-7.4.tar.xz"
+source_sha256="0f25f761009ddf1da342570ee30ebcda48306a30a88c3689aa99f7ee8f4ec2b4"
+source_dir="$work_dir/strace-7.4"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/strace-7.2-x86_64.tar.gz"
+output="$repo_root/pkgs/strace-7.4-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 

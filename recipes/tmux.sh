@@ -7,12 +7,12 @@ work_dir=$(mktemp -d)
 libevent_archive="$work_dir/libevent-2.1.12-stable.tar.gz"
 libevent_url="https://github.com/libevent/libevent/releases/download/release-2.1.12-stable/libevent-2.1.12-stable.tar.gz"
 libevent_sha256="92e6de1be9ec176428fd2367677e61ceffc2ee1cb119035037a27d346b0403bb"
-tmux_archive="$work_dir/tmux-3.8.tar.gz"
-tmux_url="https://github.com/tmux/tmux/releases/download/3.8/tmux-3.8.tar.gz"
-tmux_sha256="e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e"
+tmux_archive="$work_dir/tmux-3.8a.tar.gz"
+tmux_url="https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz"
+tmux_sha256="fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9"
 dep_prefix="$work_dir/deps"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/tmux-3.8-x86_64.tar.gz"
+output="$repo_root/pkgs/tmux-3.8a-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -29,7 +29,7 @@ cd "$work_dir/libevent-2.1.12-stable"
 make -j2
 make install
 
-cd "$work_dir/tmux-3.8"
+cd "$work_dir/tmux-3.8a"
 PKG_CONFIG_PATH="$dep_prefix/lib/pkgconfig" \
 CPPFLAGS="-I$dep_prefix/include" \
 LDFLAGS="-L$dep_prefix/lib" \
@@ -39,7 +39,7 @@ CPPFLAGS="-I$dep_prefix/include" \
 LDFLAGS="-L$dep_prefix/lib" \
 make -j2
 make install DESTDIR="$stage_dir"
-install -Dm644 "$work_dir/tmux-3.8/COPYING" \
+install -Dm644 "$work_dir/tmux-3.8a/COPYING" \
     "$stage_dir/usr/share/licenses/tmux/LICENSE"
 
 mkdir -p "$repo_root/pkgs"

@@ -4,13 +4,13 @@ set -euo pipefail
 recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d)
-source_archive="$work_dir/zstd-1.5.7.tar.gz"
-source_url="https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
-source_sha256="eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
-source_dir="$work_dir/zstd-1.5.7"
+source_archive="$work_dir/zstd-1.6.0.tar.gz"
+source_url="https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz"
+source_sha256="2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
+source_dir="$work_dir/zstd-1.6.0"
 build_dir="$work_dir/build"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/zstd-1.5.7-x86_64.tar.gz"
+output="$repo_root/pkgs/zstd-1.6.0-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 

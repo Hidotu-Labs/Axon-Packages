@@ -4,12 +4,12 @@ set -euo pipefail
 recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d)
-source_archive="$work_dir/which-2.25.tar.gz"
-source_url="https://ftp.gnu.org/gnu/which/which-2.25.tar.gz"
-source_sha256="1cb83e4f702e60b8211ab5ec4c2afbab1b1dec80209456a7d2faf7584ed225ea"
-source_dir="$work_dir/which-2.25"
+source_archive="$work_dir/which-2.26.tar.gz"
+source_url="https://ftp.gnu.org/gnu/which/which-2.26.tar.gz"
+source_sha256="758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2"
+source_dir="$work_dir/which-2.26"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/which-2.25-x86_64.tar.gz"
+output="$repo_root/pkgs/which-2.26-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 

@@ -4,12 +4,12 @@ set -euo pipefail
 recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d)
-source_archive="$work_dir/nano-9.2.tar.xz"
-source_url="https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz"
-source_sha256="05ecb99247b782e8a5b3a25ed4101dd034b0236902f7449bc9795b717642f7e9"
-source_dir="$work_dir/nano-9.2"
+source_archive="$work_dir/nano-9.4.tar.xz"
+source_url="https://www.nano-editor.org/dist/v9/nano-9.4.tar.xz"
+source_sha256="f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be"
+source_dir="$work_dir/nano-9.4"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/nano-9.2-x86_64.tar.gz"
+output="$repo_root/pkgs/nano-9.4-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 

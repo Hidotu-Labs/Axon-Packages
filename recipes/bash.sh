@@ -23,24 +23,29 @@ patch_sha256=(
     042f9cda967e24bf4211944697441e93d06ff42b4b998629a98a1b249279f200
     bd4360b401d38507e358783dcad8536a99c6789f0d3a5bd0cfb8c4a34144696c
     55b79ceee2fc27f6767eed697e939a7eb2fe2a28c01556bd75f18d581014f46e
+    9ea29b266b7d24cb34d0ff3f1c4631e4d527bfe2d1ef15d17cdb924bf31ef767
+    443b927b45c1558ca72052410f8b8f6e5152b617ed707061a2781d4375b0d1c3
+    ae715d76c50341d7d7095e9a8d2eeed1ca9546152c2ac7289206f90cf30ac697
+    a25c581e4d0057dea3833918438a930e2e86ee4c6dc17fe15267b7f04cbc4e3d
+    df217ed3a9122aa2286d9b67bbe348661b6a9db262b580c29150dae55d532896
 )
 source_dir="$work_dir/bash-5.3"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/bash-5.3.15-x86_64.tar.gz"
+output="$repo_root/pkgs/bash-5.3.20-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
 curl -fL --retry 2 -o "$source_archive" "$source_url"
 printf '%s  %s\n' "$source_sha256" "$source_archive" | sha256sum -c -
 tar -xzf "$source_archive" -C "$work_dir"
-for n in $(seq 1 15); do
+for n in $(seq 1 20); do
     patch_name=$(printf 'bash53-%03d' "$n")
     patch_file="$work_dir/$patch_name"
     curl -fL --retry 2 -o "$patch_file" "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/$patch_name"
     printf '%s  %s\n' "${patch_sha256[$((n - 1))]}" "$patch_file" | sha256sum -c -
     patch -s -d "$source_dir" -p0 < "$patch_file"
 done
-grep -q '^#define PATCHLEVEL 15$' "$source_dir/patchlevel.h"
+grep -q '^#define PATCHLEVEL 20$' "$source_dir/patchlevel.h"
 source "$recipe_dir/build-env.sh"
 patch -d "$source_dir" -p1 < "$recipe_dir/bash-ascension.patch"
 

@@ -5,9 +5,9 @@ recipe_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$recipe_dir/.." && pwd)
 work_dir=$(mktemp -d)
 source_dir="$work_dir/tinycc"
-source_commit="086870addd9599ef74bed8e81ebb353da7836709"
+source_commit="99bb05f00fa6494edb695c2e4df8140ef85e9c0a"
 stage_dir="$work_dir/stage"
-output="$repo_root/pkgs/tcc-0.9.28rc-x86_64.tar.gz"
+output="$repo_root/pkgs/tcc-0.9.28rc.git3843-x86_64.tar.gz"
 
 trap 'rm -rf "$work_dir"' EXIT
 
