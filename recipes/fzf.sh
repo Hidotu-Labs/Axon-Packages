@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 name=fzf
-version="0.76.0"
-source_url="https://github.com/junegunn/fzf/archive/refs/tags/v0.76.0.tar.gz"
-source_sha256="9e2d0314b6c580c56a64c23cafa652a61df43ca6682b8dcdc8f03187f452a811"
+version="0.77.0"
+source_url="https://github.com/junegunn/fzf/archive/refs/tags/v0.77.0.tar.gz"
+source_sha256="80f2bf5b5f26ce39958de421f7c757a4ec1b42c365de037349b0acc101449f12"
 source "$(dirname "$0")/archive-build.sh"
 
 go build -mod=readonly -trimpath -ldflags "-s -w -X main.version=$version -X main.revision=axon" -o "$usr/bin/fzf" .
